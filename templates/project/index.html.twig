@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Project Manager{% endblock %}
+
+{% block body %}
+<h2 class="text-3xl font-bold mb-6">
+    <a href="{{ path('app_project_index') }}"
+       class="text-red-700 hover:underline">
+        List of Projects
+    </a>
+</h2>
+
+<!-- FILTER -->
+<form method="get"
+      class="flex flex-wrap gap-4 items-end mb-6 bg-gray-50 p-4 rounded-lg shadow-sm">
+
+    <div>
+        <label class="block text-sm font-semibold mb-1">Title</label>
+        <input type="text" name="title"
+               value="{{ app.request.get('title') }}"
+               class="border p-2 rounded w-40">
+    </div>
+
+    <div>
+        <label class="block text-sm font-semibold mb-1">Filename / URL</label>
+        <input type="text" name="filename"
+               value="{{ app.request.get('filename') }}"
+               class="border p-2 rounded w-40">
+    </div>
+
+    <div>
+        <label class="block text-sm font-semibold mb-1">Status</label>
+        <select name="status" class="border p-2 rounded w-40">
+            <option value="">All</option>
+            <option value="in progress" {% if app.request.get('status')=='in progress' %}selected{% endif %}>In progress</option>
+            <option value="done" {% if app.request.get('status')=='done' %}selected{% endif %}>Done</option>
+            <option value="blocked" {% if app.request.get('status')=='blocked' %}selected{% endif %}>Blocked</option>
+        </select>
+    </div>
+
+    <button type="submit"
+            class="bg-red-700 text-white px-4 py-2 rounded hover:bg-red-800 transition">
+        Filter
+    </button>
+
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('app_project_new') }}"
+           class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">
+            <i class="fa fa-plus"></i> Create Project
+        </a>
+    {% endif %}
+</form>
+
+<!-- PROJECT GRID -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+{% for project in projects %}
+    <div class="bg-white rounded-xl shadow hover:shadow-xl transition p-4 relative">
+
+        {% if project.image %}
+            <img src="{{ project.image starts with '/uploads/' 
+                ? asset(project.image) 
+                : asset('uploads/' ~ project.image) }}"
+                 class="w-full h-40 object-cover mb-3 rounded">
+        {% endif %}
+
+        <h3 class="text-xl font-bold mb-1">{{ project.title }}</h3>
+        <p class="text-sm text-gray-600 mb-2">Tasks: {{ project.tasks }}</p>
+
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold
+            {% if project.status=='done' %}bg-green-100 text-green-700
+            {% elseif project.status=='blocked' %}bg-red-100 text-red-700
+            {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+            {{ project.status }}
+        </span>
+
+        <!-- ACTION ICONS -->
+        <div class="mt-4 flex justify-end gap-3 text-lg">
+
+            <!-- VIEW -->
+            <a href="{{ path('app_project_show', {'id': project.id}) }}"
+               title="View"
+               class="text-blue-600 hover:text-blue-800 transition-transform hover:scale-110">
+                <i class="fa-solid fa-eye"></i>
+            </a>
+
+            {% if is_granted('ROLE_ADMIN') %}
+                <!-- EDIT -->
+                <a href="{{ path('app_project_edit', {'id': project.id}) }}"
+                   title="Edit"
+                   class="text-yellow-500 hover:text-yellow-700 transition-transform hover:scale-110">
+                    <i class="fa-solid fa-pen"></i>
+                </a>
+
+                <!-- DELETE -->
+                <form method="post"
+                      action="{{ path('app_project_delete', {'id': project.id}) }}"
+                      onsubmit="return confirm('Are you sure you want to delete this project?');"
+                      class="inline">
+                    <input type="hidden" name="_token"
+                           value="{{ csrf_token('delete' ~ project.id) }}">
+
+                    <button type="submit"
+                            title="Delete"
+                            class="text-red-600 hover:text-red-800 transition-transform hover:scale-110">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+    </div>
+{% else %}
+    <p class="text-gray-500">No projects found</p>
+{% endfor %}
+</div>
+
+<!-- PAGINATION -->
+<div class="mt-10 flex justify-center">
+    {{ knp_pagination_render(projects, 'pagination/tailwind.html.twig') }}
+</div>
+{% endblock %}

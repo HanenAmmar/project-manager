@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Project Manager{% endblock %}
+
+{% block body %}
+<a href="{{ path('app_project_index') }}" class="text-sm text-red-600 underline mb-6 inline-block">← Back to projects</a>
+
+<div class="bg-white rounded-lg shadow overflow-hidden max-w-4xl mx-auto">
+
+    {% if project.image %}
+        <img src="{{ project.image starts with '/uploads/' ? asset(project.image) : asset('uploads/' ~ project.image) }}" class="w-full h-64 object-cover">
+    {% endif %}
+
+    <div class="p-8">
+        <h2 class="text-3xl font-bold text-red-700 mb-4">{{ project.title }}</h2>
+
+        <span class="inline-block px-4 py-1 mb-6 text-sm font-semibold rounded-full
+            {% if project.status == 'done' %}bg-green-100 text-green-700
+            {% elseif project.status == 'blocked' %}bg-red-100 text-red-700
+            {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+            {{ project.status }}
+        </span>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-700">
+            <div>
+                <p class="text-sm font-semibold text-gray-500">Filename / URL</p>
+                <p class="mt-1 break-all">
+                    {% if project.filename %}
+                        {% if project.filename starts with 'http' %}
+                            <a href="{{ project.filename }}" target="_blank" class="text-blue-600 underline">{{ project.filename }}</a>
+                        {% else %}
+                            <a href="{{ asset('uploads/' ~ project.filename) }}" download class="text-blue-600 underline">{{ project.filename }}</a>
+                        {% endif %}
+                    {% endif %}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-sm font-semibold text-gray-500">Number of tasks</p>
+                <p class="mt-1">{{ project.tasks }}</p>
+            </div>
+        </div>
+
+        <div class="mt-6">
+            <p class="text-sm font-semibold text-gray-500 mb-1">Description</p>
+            <p class="text-gray-700 leading-relaxed">{{ project.description }}</p>
+        </div>
+
+        {% if is_granted('ROLE_ADMIN') %}
+        <div class="mt-8 flex gap-4">
+            <a href="{{ path('app_project_edit', {'id': project.id}) }}" class="bg-yellow-500 text-white px-6 py-2 rounded font-semibold hover:bg-yellow-600">Edit</a>
+
+            <form method="post"
+                  action="{{ path('app_project_delete', {'id': project.id}) }}"
+                  onsubmit="return confirm('Are you sure you want to delete this project?');"
+                  class="inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ project.id) }}">
+                <button class="bg-red-600 text-white px-6 py-2 rounded font-semibold hover:bg-red-700">Delete</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

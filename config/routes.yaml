@@ -1,0 +1,26 @@
+# controllers with attributes
+controllers:
+    resource: ../src/Controller/
+    type: attribute
+
+# PROJECT LIST
+project_index:
+    path: /{_locale}/project
+    controller: App\Controller\ProjectController::index
+    requirements:
+        _locale: en|fr|ar
+    defaults:
+        _locale: en
+
+# LOGIN
+app_login:
+    path: /{_locale}/login
+    controller: App\Controller\SecurityController::login
+    requirements:
+        _locale: en|fr
+    defaults:
+        _locale: en
+
+# LOGOUT (route name only – no controller)
+app_logout:
+    path: /logout
